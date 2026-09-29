@@ -4,7 +4,6 @@ import torch
 
 from hw1.optimizers import Adam, AdamW, Momentum, RMSProp
 
-
 CASES = (
     (Momentum, torch.optim.SGD, {"momentum": 0.8}),
     (RMSProp, torch.optim.RMSprop, {"alpha": 0.93, "eps": 1e-6}),
@@ -63,7 +62,7 @@ class OptimizerTests(unittest.TestCase):
                 p = torch.tensor(2.0, requires_grad=True)
                 optimizer = cls([p], lr=0.1, weight_decay=0.0)
 
-                def closure():
+                def closure(p=p, optimizer=optimizer):
                     optimizer.zero_grad()
                     loss = (p - 1).square()
                     loss.backward()
@@ -82,9 +81,11 @@ class OptimizerTests(unittest.TestCase):
             (AdamW, {"lr": -0.1}),
             (AdamW, {"weight_decay": -0.01}),
         ):
-            with self.subTest(optimizer=cls.__name__, options=options):
-                with self.assertRaises(ValueError):
-                    cls([torch.tensor(1.0)], **options)
+            with (
+                self.subTest(optimizer=cls.__name__, options=options),
+                self.assertRaises(ValueError),
+            ):
+                cls([torch.tensor(1.0)], **options)
 
 
 if __name__ == "__main__":
